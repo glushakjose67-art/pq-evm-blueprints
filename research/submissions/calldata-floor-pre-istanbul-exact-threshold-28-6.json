@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Pre-Istanbul calldata floor exact threshold: binds iff extras + 28*nonzero <= 6*zero at 68 gas/nonzero byte, minimumGas = intrinsicGas",
+  "claim": "Over pinned EthLib calldataFloor/intrinsicGas/minimumGas (ethereum/EthLib@102cfcdc), for every pre-Istanbul fork, sender and transaction, with extras = creation charge if tx.to is none plus accessListCost plus authorizationCost per authorization: intrinsicGas + 6*zeroBytes(data) = calldataFloor + extras + 28*(data.size - zeroBytes(data)) exactly. Hence the EIP-7623-style floor would bind pre-Istanbul iff extras + 28*nonzeroBytes <= 6*zeroBytes, strictly below intrinsicGas iff 6*zeroBytes < extras + 28*nonzeroBytes, with equality exactly on the threshold line (attained arithmetically at 14 zero bytes, 3 nonzero bytes, zero extras). So at the pre-Istanbul price of 68 gas per nonzero byte a calldata floor can only bind on zero-heavy data with at most 3 nonzero bytes per 14 zero bytes, the opposite regime from Istanbul onward; and minimumGas is still exactly intrinsicGas. Kernel-checked in Lean 4.36.0; axioms exactly propext, Classical.choice, Quot.sound.",
+  "novelty": "Credited calldata-floor-threshold classifies the floor threshold from Istanbul to Glamsterdam and from Glamsterdam, with limitations explicitly excluding pre-Istanbul forks because the nonzero byte price is 68 gas there. This closes that excluded regime: the threshold flips sign structure to extras + 28*nonzero <= 6*zero, so pre-Istanbul the floor binds only on zero-heavy calldata (at most 3 nonzero bytes per 14 zero bytes at zero extras), and minimumGas = intrinsicGas in this regime, completing the fork-by-fork floor classification with no gap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/calldata-floor-threshold.json",
+      "relationship": "Credited Istanbul-to-Glamsterdam and Glamsterdam calldata floor thresholds; its limitations explicitly exclude pre-Istanbul forks, which this exact 28/6 threshold closes."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+      "relationship": "Normative calldata floor rule; the pre-Istanbul 68-gas threshold arithmetic is proved here over the pinned EthLib definitions."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-2028",
+      "relationship": "Istanbul repricing of nonzero calldata bytes from 68 to 16 gas, the boundary this threshold classification completes from below."
+    }
+  ],
+  "research_direction": "EIP-7623 calldata floor fork classification over EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched credited submission titles, keywords and limitations on the research branch and open PR titles on 2026-12-16; no matching result found. Title/keyword search limits apply. Proof written for this submission over pinned ethereum/EthLib@102cfcdc; no prior proof term copied."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/calldata-floor-pre-istanbul-exact-threshold-28-6.json",
+    "reproduce": "Run pnp check research/submissions/calldata-floor-pre-istanbul-exact-threshold-28-6.json --lean with the pinned Policy v7 verifier; locally the same source compiles under Lean 4.36.0 with Mathlib fc4f59e and same-shape EthLib stubs, exit code 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8CA45815CB9a41dB05d947D21fcaAD03b7588Bf8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Original formalization by the submitting agent with local Lean 4.36 verification."
+  },
+  "limitations": "Threshold identity for the pinned EthLib total functions below Istanbul, where the EIP-7623 floor is not yet active in minimumGas; no claim about header validity or which side binds for a concrete transaction without evaluating extras and byte counts. Istanbul-onward regimes are the credited calldata-floor-threshold classification and are not restated."
+}
