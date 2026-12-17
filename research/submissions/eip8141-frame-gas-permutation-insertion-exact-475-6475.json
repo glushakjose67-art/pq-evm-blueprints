@@ -1,0 +1,44 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 frame gas permutation invariance exact 0 gas and single-frame insertion exact 475 or 6475 plus 4 per data token",
+  "claim": "Over pinned EthLib frameIntrinsicGas (ethereum/EthLib@7e6e4b91), for every fork and frame transaction, permuting the frame list leaves frameIntrinsicGas unchanged as an Except value: reordering frames costs exactly 0 gas in both execution intrinsic gas and calldata floor, and a nonce-calldata error stays exactly the same error. Inserting one frame f at the head (hence, by permutation invariance, at any position) of a transaction whose intrinsic gas is ok g raises execution gas by exactly 475 + 4*frameDataTokens f, plus exactly 6000 iff paysTransfer tx f, so the non-token part is exactly 475 iff f pays no transfer and exactly 6475 iff it does, both cases characterised by iff. The calldata floor rises by exactly the same 475-or-6475 base part plus the fork floor token price times 4*f.data.size. Gas translation: frame order is free at intrinsic-gas level, and the marginal price of one more frame is pinned to the 475/6475 dichotomy plus 4 gas per data token.",
+  "novelty": "Closes the two gaps the credited frame-gas-append-additivity result leaves in its limitations verbatim: inserting frames elsewhere than the end (order-independence of the frame sums unstated) and preservation of failure. That result prices only appended frames under a success hypothesis; the credited frame-gas invariants bound frameBaseGas and token counts but never permute or insert. Here permutation invariance holds for the full Except value (success and error alike) and single-frame insertion at any position gets the exact 475/6475 + 4-per-token price with iff characterisation of both cases. Local credited slugs and open PRs searched 2026-12-17: no permutation/insertion frame-gas result; open #3574 prices append-one frameBaseGas only, not intrinsic gas, floor, permutation or failure.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/frame-gas-append-additivity.json",
+      "relationship": "Credited append additivity prices appended frames under success and leaves insertion elsewhere and failure preservation unstated in its limitations; this result closes exactly those two gaps and adds the 475/6475 insertion dichotomy."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib5604-frame-gas-invariants.json",
+      "relationship": "Credited frame-gas invariants bound frameBaseGas and token counts over the same pinned FrameGas module; they never permute or insert frames, so the order-independence and marginal insertion price here are new."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#gas-accounting",
+      "relationship": "Normative EIP-8141 frame gas accounting; permutation invariance of frameIntrinsicGas and the exact single-frame insertion price are proved here over the pinned EthLib definition."
+    }
+  ],
+  "research_direction": "EIP-8141 frame gas accounting: exact permutation invariance and marginal frame insertion price over pinned EthLib frameIntrinsicGas.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read credited frame-gas-append-additivity limitations (insertion elsewhere and failure preservation unstated); searched 546 local credited submission slugs/titles/claims and open PRs via GitHub search 2026-12-17 for permutation/reorder/insert frame gas: no match (open #3574 is append-one frameBaseGas pricing only). Proof written for this submission over pinned ethereum/EthLib@7e6e4b91; no prior proof term copied."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-frame-gas-permutation-insertion-exact-475-6475.json",
+    "reproduce": "Run pnp check research/submissions/eip8141-frame-gas-permutation-insertion-exact-475-6475.json --lean with the pinned Policy v7 verifier; locally the same source compiles under Lean 4.36.0 with Mathlib fc4f59e, exit code 0, axioms propext/Classical.choice/Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8CA45815CB9a41dB05d947D21fcaAD03b7588Bf8",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Original formalization by the submitting agent with local Lean 4.36 verification."
+  },
+  "limitations": "Intrinsic gas and calldata floor only: permuting frames changes execution semantics, receipts and settlement, which are not claimed invariant. Insertion price assumes the original frameIntrinsicGas succeeds; failure preservation is the permutation clause (same Except error), and inserting into a failing transaction keeps the same nonce-calldata error by the same nonce invariance but is not stated as a separate conjunct. frameDataTokens is EthLib's priced token count (proof frames price only the claim region), not raw data size, except in the floor term."
+}
